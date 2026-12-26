@@ -14,9 +14,10 @@ h1{margin:0;font-size:23px;line-height:1.2;letter-spacing:-.01em}
 .sub{margin:4px 0 0;color:var(--mut);font-size:14px}
 h2{margin:22px 0 10px;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
 button{font:inherit;color:inherit;cursor:pointer}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:600}
-.chip.on{background:var(--on);color:var(--onink);border-color:var(--on)}
+.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
+select{display:block;width:100%;min-height:50px;margin-top:6px;padding:0 40px 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;cursor:pointer;color-scheme:light dark}
+select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select:disabled{opacity:.45;cursor:not-allowed}
 .list{display:grid;gap:8px}
 .item{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:10px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left;width:100%}
 button.item:hover{border-color:var(--mut)}
@@ -68,7 +69,7 @@ const ASPEK = [
   ['Ketepatan Waktu', 'Menyelesaikan pekerjaan sesuai tenggat kelompok'],
   ['Komunikasi', 'Menyampaikan dan menanggapi dengan jelas']
 ];
-let D, me = null, kelas = null, kel = null, target = null, toast = '';
+let D, me = null, kelas = null, kel = null, target = null, toast = '', pilih = null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sudah = (a, b) => D.sudah.some(p => p[0] === a && p[1] === b);
@@ -90,12 +91,17 @@ async function muat() {
   D = await r.json();
 }
 
+function dropdown(id, label, teks, opsi, nilai, aktif) {
+  return `<label class="f">${label}<select id="${id}"${aktif ? '' : ' disabled'}><option value="" disabled${nilai === null ? ' selected' : ''}>${teks}</option>` +
+    opsi.map(([v, t]) => `<option value="${esc(v)}"${String(v) === String(nilai) ? ' selected' : ''}>${esc(t)}</option>`).join('') + '</select></label>';
+}
+
 function picker() {
   const gs = [...new Set(D.mhs.filter(m => m.c === kelas).map(m => m.g))].sort();
-  let h = '<h2>1 · Kelas</h2><div class="chips">' + D.kelas.map(k => `<button class="chip${k.id === kelas ? ' on' : ''}" data-k="${esc(k.id)}">${esc(k.nama)}</button>`).join('') + '</div>';
-  if (kelas) h += '<h2>2 · Kelompok</h2><div class="chips">' + gs.map(g => `<button class="chip${g === kel ? ' on' : ''}" data-g="${esc(g)}">${esc(g)}</button>`).join('') + '</div>';
-  if (kelas && kel) h += '<h2>3 · Nama kamu</h2><div class="list">' + grup().map(i => `<button class="item" data-me="${i}"><span class="n">${esc(D.mhs[i].n)}</span></button>`).join('') + '</div>';
-  return h;
+  return dropdown('selKelas', 'Kelas', 'Pilih kelas', D.kelas.map(k => [k.id, k.nama]), kelas, true)
+    + dropdown('selKel', 'Kelompok', 'Pilih kelompok', gs.map(g => [g, g]), kel, kelas !== null)
+    + dropdown('selNama', 'Nama kamu', 'Pilih nama', grup().map(i => [i, D.mhs[i].n]), pilih, kel !== null)
+    + `<button class="go" id="lanjut"${pilih === null ? ' disabled' : ''}>Lanjut</button>`;
 }
 
 function daftar() {
@@ -161,8 +167,8 @@ document.addEventListener('click', ev => {
   const d = t.dataset;
   if (d.k !== undefined) { kelas = d.k; kel = null; }
   else if (d.g !== undefined) kel = d.g;
-  else if (d.me !== undefined) { me = +d.me; simpan(); }
-  else if (d.ganti !== undefined) { me = null; kel = null; simpan(); }
+  else if (t.id === 'lanjut') { me = pilih; pilih = null; simpan(); }
+  else if (d.ganti !== undefined) { me = null; kel = null; pilih = null; simpan(); }
   else if (d.t !== undefined) { target = +d.t; }
   else if (d.back !== undefined) target = null;
   else if (t.id === 'kirim') return kirim();
@@ -170,7 +176,16 @@ document.addEventListener('click', ev => {
   render();
   if (target !== null) scrollTo(0, 0);
 });
-document.addEventListener('change', ev => { if (ev.target.type === 'radio') progres(); });
+document.addEventListener('change', ev => {
+  const { id, value, type } = ev.target;
+  if (type === 'radio') return progres();
+  if (id === 'selKelas') { kelas = value; kel = null; pilih = null; }
+  else if (id === 'selKel') { kel = value; pilih = null; }
+  else if (id === 'selNama') pilih = +value;
+  else return;
+  render();
+  $('#' + id).focus();
+});
 
 (async () => {
   try {
