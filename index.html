@@ -36,8 +36,7 @@ button.item:hover{border-color:var(--mut)}
 .toast{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft);border-left:4px solid var(--acc);font-size:14px}
 .q{padding:14px 0;border-bottom:1px solid var(--line)}
 .q:last-of-type{border-bottom:0}
-.q b{display:block}
-.q small{display:block;color:var(--mut);font-size:13px;margin:1px 0 10px}
+.q b{display:block;margin-bottom:10px}
 .sc{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .sc label{position:relative}
 .sc input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
@@ -54,21 +53,13 @@ textarea{width:100%;min-height:90px;padding:12px 14px;border:1px solid var(--lin
 </head>
 <body>
 <main>
-<h1>Penilaian Teman Sejawat</h1>
+<h1>Penilaian Antaranggota</h1>
 <p class="sub">Tugas Besar Geometri Jalan</p>
-<div id="app"><p class="note">Memuat…</p></div>
+<div id="app"><p class="note">Loading…</p></div>
 </main>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbyjOQwgjYt00KXBAk4gl26rGgp8WmPA_MUb6pv-9qrJcfVISVoOSI2Ao3MaLtEXysteqQ/exec';
-const ASPEK = [
-  ['Kontribusi'],
-  ['Tanggung Jawab'],
-  ['Kerja Sama'],
-  ['Keaktifan'],
-  ['Inisiatif'],
-  ['Ketepatan Waktu'],
-  ['Komunikasi']
-];
+const ASPEK = ['Kontribusi', 'Tanggung Jawab', 'Kerja Sama', 'Keaktifan', 'Inisiatif', 'Ketepatan Waktu', 'Komunikasi'];
 let D, me = null, kelas = null, kel = null, target = null, toast = '', pilih = null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -101,7 +92,7 @@ function picker() {
   return dropdown('selKelas', 'Kelas', 'Pilih kelas', D.kelas.map(k => [k.id, k.nama]), kelas, true)
     + dropdown('selKel', 'Kelompok', 'Pilih kelompok', gs.map(g => [g, g]), kel, kelas !== null)
     + dropdown('selNama', 'Nama kamu', 'Pilih nama', grup().map(i => [i, D.mhs[i].n]), pilih, kel !== null)
-    + `<button class="go" id="lanjut"${pilih === null ? ' disabled' : ''}>Lanjut</button>`;
+    + `<button class="go" id="lanjut"${pilih === null ? ' disabled' : ''}>Next</button>`;
 }
 
 function daftar() {
@@ -118,12 +109,12 @@ function daftar() {
 }
 
 function form() {
-  return `<button class="link" data-back>← Kembali</button>
+  return `<button class="link" data-back>← Back</button>
   <h2 style="margin-top:8px">Menilai</h2><div class="card" style="padding:4px 16px 16px"><div class="me" style="padding:12px 0 4px"><b>${esc(D.mhs[target].n)}</b></div>
-  ${ASPEK.map((a, i) => `<div class="q"><b>${a[0]}</b><small>${a[1]}</small><div class="sc">${[1, 2, 3, 4, 5].map(v => `<label><input type="radio" name="a${i}" value="${v}"><span>${v}</span></label>`).join('')}</div></div>`).join('')}
+  ${ASPEK.map((a, i) => `<div class="q"><b>${a}</b><div class="sc">${[1, 2, 3, 4, 5].map(v => `<label><input type="radio" name="a${i}" value="${v}"><span>${v}</span></label>`).join('')}</div></div>`).join('')}
   <div class="skala"><span>1 = Sangat kurang</span><span>5 = Sangat baik</span></div></div>
   <h2>Komentar (opsional)</h2><textarea id="kom" maxlength="500" placeholder="Catatan singkat soal kerja samanya"></textarea>
-  <p class="note">Penilaian bersifat final setelah dikirim dan hanya bisa diubah oleh asdos.</p>
+  <p class="note">Penilaian bersifat final setelah di-submit dan hanya bisa diubah oleh asdos.</p>
   <button class="go" id="kirim" disabled>Isi semua aspek (0/7)</button><p class="err" id="err"></p>`;
 }
 
@@ -138,28 +129,28 @@ function progres() {
   const n = ASPEK.filter((_, i) => $(`input[name=a${i}]:checked`)).length;
   const b = $('#kirim');
   b.disabled = n < ASPEK.length || !!D.tutup;
-  b.textContent = n < ASPEK.length ? `Isi semua aspek (${n}/7)` : 'Kirim penilaian';
+  b.textContent = n < ASPEK.length ? `Isi semua aspek (${n}/7)` : 'Submit penilaian';
 }
 
 async function kirim() {
   const skor = ASPEK.map((_, i) => +$(`input[name=a${i}]:checked`).value);
-  if (!confirm(`Kirim penilaian untuk ${D.mhs[target].n}? Setelah dikirim tidak bisa diubah.`)) return;
+  if (!confirm(`Submit penilaian untuk ${D.mhs[target].n}? Setelah di-submit tidak bisa diubah.`)) return;
   const b = $('#kirim'), e = $('#err');
-  b.disabled = true; b.textContent = 'Mengirim…'; e.textContent = '';
+  b.disabled = true; b.textContent = 'Submitting…'; e.textContent = '';
   try {
     const r = await (await fetch(API, { method: 'POST', body: JSON.stringify({ rater: me, ratee: target, skor, komentar: $('#kom').value }) })).json();
     if (r.ok) {
       D.sudah.push([me, target]);
-      toast = `Penilaian untuk ${D.mhs[target].n} terkirim.`;
+      toast = `Penilaian untuk ${D.mhs[target].n} berhasil di-submit.`;
       target = null;
       return render();
     }
     if (/sudah menilai/.test(r.pesan)) { await muat().catch(() => {}); toast = r.pesan; target = null; return render(); }
     e.textContent = r.pesan;
   } catch (x) {
-    e.textContent = 'Koneksi gagal. Cek internet lalu coba kirim lagi.';
+    e.textContent = 'Connection failed. Cek internet lalu coba submit lagi.';
   }
-  b.disabled = false; b.textContent = 'Kirim penilaian';
+  b.disabled = false; b.textContent = 'Submit penilaian';
 }
 
 document.addEventListener('click', ev => {
@@ -194,7 +185,7 @@ document.addEventListener('change', ev => {
     pulihkan();
     render();
   } catch (e) {
-    $('#app').innerHTML = '<div class="ban">Data belum bisa dimuat. Coba muat ulang halaman.</div>';
+    $('#app').innerHTML = '<div class="ban">Data gagal di-load. Silakan refresh halaman.</div>';
   }
 })();
 </script>
