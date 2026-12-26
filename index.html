@@ -54,20 +54,20 @@ textarea{width:100%;min-height:90px;padding:12px 14px;border:1px solid var(--lin
 </head>
 <body>
 <main>
-<h1>Penilaian Antaranggota</h1>
+<h1>Penilaian Teman Sejawat</h1>
 <p class="sub">Tugas Besar Geometri Jalan</p>
 <div id="app"><p class="note">Memuat…</p></div>
 </main>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbyjOQwgjYt00KXBAk4gl26rGgp8WmPA_MUb6pv-9qrJcfVISVoOSI2Ao3MaLtEXysteqQ/exec';
 const ASPEK = [
-  ['Kontribusi', 'Seberapa besar sumbangan kerjanya untuk tugas besar'],
-  ['Tanggung Jawab', 'Menyelesaikan bagian yang menjadi tugasnya'],
-  ['Kerja Sama', 'Bisa bekerja sama dan menghargai anggota lain'],
-  ['Keaktifan', 'Hadir dan aktif saat diskusi maupun asistensi'],
-  ['Inisiatif', 'Bergerak sendiri tanpa menunggu diminta'],
-  ['Ketepatan Waktu', 'Menyelesaikan pekerjaan sesuai tenggat kelompok'],
-  ['Komunikasi', 'Menyampaikan dan menanggapi dengan jelas']
+  ['Kontribusi'],
+  ['Tanggung Jawab'],
+  ['Kerja Sama'],
+  ['Keaktifan'],
+  ['Inisiatif'],
+  ['Ketepatan Waktu'],
+  ['Komunikasi']
 ];
 let D, me = null, kelas = null, kel = null, target = null, toast = '', pilih = null;
 const $ = s => document.querySelector(s);
