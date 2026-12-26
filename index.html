@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penilaian Antaranggota</title>
+<style>
+:root{--bg:#f6f4f0;--card:#fff;--ink:#22252a;--mut:#767b84;--line:#e7e3dc;--acc:#2e9d57;--on:#22252a;--onink:#fff;--warn:#e0453a;--soft:#efece6}
+@media(prefers-color-scheme:dark){:root{--bg:#16181b;--card:#202327;--ink:#eceae4;--mut:#9ca1aa;--line:#31353b;--acc:#3dae65;--on:#eceae4;--onink:#16181b;--warn:#ea5a50;--soft:#2a2d32}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:600px;margin:0 auto;padding:22px 16px 40px}
+h1{margin:0;font-size:23px;line-height:1.2;letter-spacing:-.01em}
+.sub{margin:4px 0 0;color:var(--mut);font-size:14px}
+h2{margin:22px 0 10px;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+button{font:inherit;color:inherit;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:600}
+.chip.on{background:var(--on);color:var(--onink);border-color:var(--on)}
+.list{display:grid;gap:8px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:10px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left;width:100%}
+button.item:hover{border-color:var(--mut)}
+.item .n{font-weight:600}
+.pill{flex:none;font-size:12.5px;font-weight:600;padding:4px 11px;border-radius:99px;background:var(--soft);color:var(--mut)}
+.pill.ok{background:var(--acc);color:#fff}
+.pill.nilai{background:var(--on);color:var(--onink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.me{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.me b{font-size:18px}
+.me span{display:block;color:var(--mut);font-size:13.5px}
+.link{border:0;background:none;color:var(--mut);text-decoration:underline;padding:4px 0;font-size:13.5px}
+.bar{height:8px;border-radius:4px;background:var(--soft);margin:14px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.ban{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft);border-left:4px solid var(--warn);font-size:14px}
+.toast{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft);border-left:4px solid var(--acc);font-size:14px}
+.q{padding:14px 0;border-bottom:1px solid var(--line)}
+.q:last-of-type{border-bottom:0}
+.q b{display:block}
+.q small{display:block;color:var(--mut);font-size:13px;margin:1px 0 10px}
+.sc{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.sc label{position:relative}
+.sc input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.sc span{display:grid;place-items:center;height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:700;font-size:16px}
+.sc input:checked+span{background:var(--on);color:var(--onink);border-color:var(--on)}
+.sc input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.skala{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;margin-top:6px}
+textarea{width:100%;min-height:90px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;resize:vertical}
+.go{width:100%;min-height:50px;margin-top:16px;border:0;border-radius:14px;background:var(--on);color:var(--onink);font-weight:700;font-size:16px}
+.go:disabled{opacity:.4;cursor:not-allowed}
+.err{margin:12px 0 0;color:var(--warn);font-size:14px;min-height:1px}
+.note{color:var(--mut);font-size:13px;margin:10px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Penilaian Antaranggota</h1>
+<p class="sub">Tugas Besar Geometri Jalan</p>
+<div id="app"><p class="note">Memuat…</p></div>
+</main>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbyjOQwgjYt00KXBAk4gl26rGgp8WmPA_MUb6pv-9qrJcfVISVoOSI2Ao3MaLtEXysteqQ/exec';
+const ASPEK = [
+  ['Kontribusi', 'Seberapa besar sumbangan kerjanya untuk tugas besar'],
+  ['Tanggung Jawab', 'Menyelesaikan bagian yang menjadi tugasnya'],
+  ['Kerja Sama', 'Bisa bekerja sama dan menghargai anggota lain'],
+  ['Keaktifan', 'Hadir dan aktif saat diskusi maupun asistensi'],
+  ['Inisiatif', 'Bergerak sendiri tanpa menunggu diminta'],
+  ['Ketepatan Waktu', 'Menyelesaikan pekerjaan sesuai tenggat kelompok'],
+  ['Komunikasi', 'Menyampaikan dan menanggapi dengan jelas']
+];
+let D, me = null, kelas = null, kel = null, target = null, toast = '';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sudah = (a, b) => D.sudah.some(p => p[0] === a && p[1] === b);
+const grup = () => D.mhs.map((m, i) => i).filter(i => D.mhs[i].c === kelas && D.mhs[i].g === kel);
+
+function simpan() {
+  try { localStorage.setItem('pa', JSON.stringify(me === null ? null : { c: D.mhs[me].c, n: D.mhs[me].n })); } catch (e) {}
+}
+function pulihkan() {
+  try {
+    const s = JSON.parse(localStorage.getItem('pa'));
+    const i = s && D.mhs.findIndex(m => m.c === s.c && m.n === s.n);
+    if (i >= 0) { me = i; kelas = D.mhs[i].c; kel = D.mhs[i].g; }
+  } catch (e) {}
+}
+
+async function muat() {
+  const r = await fetch(API, { cache: 'no-store' });
+  D = await r.json();
+}
+
+function picker() {
+  const gs = [...new Set(D.mhs.filter(m => m.c === kelas).map(m => m.g))].sort();
+  let h = '<h2>1 · Kelas</h2><div class="chips">' + D.kelas.map(k => `<button class="chip${k.id === kelas ? ' on' : ''}" data-k="${esc(k.id)}">${esc(k.nama)}</button>`).join('') + '</div>';
+  if (kelas) h += '<h2>2 · Kelompok</h2><div class="chips">' + gs.map(g => `<button class="chip${g === kel ? ' on' : ''}" data-g="${esc(g)}">${esc(g)}</button>`).join('') + '</div>';
+  if (kelas && kel) h += '<h2>3 · Nama kamu</h2><div class="list">' + grup().map(i => `<button class="item" data-me="${i}"><span class="n">${esc(D.mhs[i].n)}</span></button>`).join('') + '</div>';
+  return h;
+}
+
+function daftar() {
+  const o = grup().filter(i => i !== me);
+  const n = o.filter(i => sudah(me, i)).length;
+  let h = `<div class="card"><div class="me"><div><b>${esc(D.mhs[me].n)}</b><span>${esc(D.kelas.find(k => k.id === kelas).nama)} · Kelompok ${esc(kel)}</span></div><button class="link" data-ganti>Bukan kamu?</button></div>
+  <div class="bar"><i style="width:${o.length ? n / o.length * 100 : 0}%"></i></div><span class="note">${n} dari ${o.length} anggota sudah dinilai</span></div>`;
+  if (toast) h += `<div class="toast">${esc(toast)}</div>`;
+  if (n === o.length && o.length) h += '<div class="toast">Semua anggota sudah kamu nilai. Terima kasih!</div>';
+  h += '<h2>Anggota kelompok</h2><div class="list">' + o.map(i => sudah(me, i)
+    ? `<div class="item"><span class="n">${esc(D.mhs[i].n)}</span><span class="pill ok">Sudah dinilai ✓</span></div>`
+    : `<button class="item" data-t="${i}"${D.tutup ? ' disabled' : ''}><span class="n">${esc(D.mhs[i].n)}</span><span class="pill nilai">Nilai</span></button>`).join('') + '</div>';
+  return h;
+}
+
+function form() {
+  return `<button class="link" data-back>← Kembali</button>
+  <h2 style="margin-top:8px">Menilai</h2><div class="card" style="padding:4px 16px 16px"><div class="me" style="padding:12px 0 4px"><b>${esc(D.mhs[target].n)}</b></div>
+  ${ASPEK.map((a, i) => `<div class="q"><b>${a[0]}</b><small>${a[1]}</small><div class="sc">${[1, 2, 3, 4, 5].map(v => `<label><input type="radio" name="a${i}" value="${v}"><span>${v}</span></label>`).join('')}</div></div>`).join('')}
+  <div class="skala"><span>1 = Sangat kurang</span><span>5 = Sangat baik</span></div></div>
+  <h2>Komentar (opsional)</h2><textarea id="kom" maxlength="500" placeholder="Catatan singkat soal kerja samanya"></textarea>
+  <p class="note">Penilaian bersifat final setelah dikirim dan hanya bisa diubah oleh asdos.</p>
+  <button class="go" id="kirim" disabled>Isi semua aspek (0/7)</button><p class="err" id="err"></p>`;
+}
+
+function render() {
+  let h = D.tutup ? `<div class="ban">${esc(D.tutup)}</div>` : '';
+  h += target !== null ? form() : me !== null ? daftar() : picker();
+  $('#app').innerHTML = h;
+  toast = '';
+}
+
+function progres() {
+  const n = ASPEK.filter((_, i) => $(`input[name=a${i}]:checked`)).length;
+  const b = $('#kirim');
+  b.disabled = n < ASPEK.length || !!D.tutup;
+  b.textContent = n < ASPEK.length ? `Isi semua aspek (${n}/7)` : 'Kirim penilaian';
+}
+
+async function kirim() {
+  const skor = ASPEK.map((_, i) => +$(`input[name=a${i}]:checked`).value);
+  if (!confirm(`Kirim penilaian untuk ${D.mhs[target].n}? Setelah dikirim tidak bisa diubah.`)) return;
+  const b = $('#kirim'), e = $('#err');
+  b.disabled = true; b.textContent = 'Mengirim…'; e.textContent = '';
+  try {
+    const r = await (await fetch(API, { method: 'POST', body: JSON.stringify({ rater: me, ratee: target, skor, komentar: $('#kom').value }) })).json();
+    if (r.ok) {
+      D.sudah.push([me, target]);
+      toast = `Penilaian untuk ${D.mhs[target].n} terkirim.`;
+      target = null;
+      return render();
+    }
+    if (/sudah menilai/.test(r.pesan)) { await muat().catch(() => {}); toast = r.pesan; target = null; return render(); }
+    e.textContent = r.pesan;
+  } catch (x) {
+    e.textContent = 'Koneksi gagal. Cek internet lalu coba kirim lagi.';
+  }
+  b.disabled = false; b.textContent = 'Kirim penilaian';
+}
+
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('button'); if (!t || !D) return;
+  const d = t.dataset;
+  if (d.k !== undefined) { kelas = d.k; kel = null; }
+  else if (d.g !== undefined) kel = d.g;
+  else if (d.me !== undefined) { me = +d.me; simpan(); }
+  else if (d.ganti !== undefined) { me = null; kel = null; simpan(); }
+  else if (d.t !== undefined) { target = +d.t; }
+  else if (d.back !== undefined) target = null;
+  else if (t.id === 'kirim') return kirim();
+  else return;
+  render();
+  if (target !== null) scrollTo(0, 0);
+});
+document.addEventListener('change', ev => { if (ev.target.type === 'radio') progres(); });
+
+(async () => {
+  try {
+    if (API.startsWith('GANTI')) throw 0;
+    await muat();
+    pulihkan();
+    render();
+  } catch (e) {
+    $('#app').innerHTML = '<div class="ban">Data belum bisa dimuat. Coba muat ulang halaman.</div>';
+  }
+})();
+</script>
+</body>
+</html>
